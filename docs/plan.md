@@ -16,7 +16,7 @@ File này giữ **milestone tổng** theo từng chặng nhỏ (M0–M36). Việ
 
 ## Phase 1 — Lõi bằng chứng & phiên học
 
-### [ ] M1 — Catalog unit & seed
+### [x] M1 — Catalog unit & seed
 
 - **Mục tiêu:** có danh mục unit ổn định làm nền cho mọi thứ.
 - **Kết quả chính:** model `units` + migration; loader seed JSON idempotent; seed module đầu ≥ 12 unit (prereq, target_level, module, order); API danh sách unit + tiên quyết + chi tiết unit.

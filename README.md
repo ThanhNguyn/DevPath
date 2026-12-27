@@ -2,7 +2,7 @@
 
 Web app cá nhân dùng AI để quản lý và cá nhân hóa hành trình học **Fullstack Developer**: biết mình thực sự đang ở đâu, hôm nay nên học gì, kiểm tra bằng bài tập nhẹ và project thật có vấn đáp — đo tiến bộ bằng bằng chứng, không bằng thời gian.
 
-> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. Milestone kế tiếp: M1 — Catalog unit & seed.
+> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. M1 — Catalog unit & seed ✅ đã nghiệm thu (bảng `units` + migration, seed 15 unit Python, API `/api/units` + `/api/units/{id}`).
 > Tiến độ sống luôn nằm ở [`docs/current-state.md`](docs/current-state.md).
 
 ## Đích & phạm vi MVP
@@ -41,7 +41,7 @@ Hai thứ **không bao giờ** nằm trong repo hay database: `.env` và mọi t
 
 ## Chạy local
 
-Yêu cầu: Python ≥ 3.12, Node.js + npm. Không cần `.env` hay secret để chạy skeleton M0.
+Yêu cầu: Python ≥ 3.12, Node.js + npm. Không cần `.env` hay secret để chạy local (M0–M1).
 
 ### 1. Cài dependency backend (một lần)
 
@@ -58,10 +58,26 @@ pip install -e "backend[dev]"
 ```powershell
 cd backend
 alembic upgrade head
+python -m app.services.seed
 uvicorn app.main:app --reload --port 8000
 ```
 
 Backend bind `127.0.0.1:8000`; kiểm tra `http://127.0.0.1:8000/api/health` → `{"status":"ok"}`. DB local nằm ở `backend/data/devpath.db` (đã gitignore).
+
+**Seed catalog unit (M1):** lệnh `python -m app.services.seed` (chạy trong `backend/`) nạp 15 unit module `python-foundations` từ `backend/seeds/catalog_units.json`. Chạy lại an toàn: thêm unit mới, cập nhật unit `origin=seed` theo `id`, không xoá unit khác; lỗi dữ liệu → rollback toàn bộ. Không tự seed khi khởi động app.
+
+**Ví dụ kiểm tra API:**
+
+```powershell
+# Danh sách unit (có thể lọc ?module=python-foundations)
+Invoke-RestMethod http://127.0.0.1:8000/api/units | ConvertTo-Json -Depth 5
+
+# Chi tiết unit + prereqs
+Invoke-RestMethod http://127.0.0.1:8000/api/units/py-functions | ConvertTo-Json -Depth 5
+
+# Unit không tồn tại → HTTP 404, body {"error":{"code":"unit_not_found","message":"..."}}
+Invoke-RestMethod http://127.0.0.1:8000/api/units/khong-co
+```
 
 ### 3. Chạy frontend ở chế độ dev
 
