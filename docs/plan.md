@@ -22,7 +22,7 @@ File này giữ **milestone tổng** theo từng chặng nhỏ (M0–M36). Việ
 - **Kết quả chính:** model `units` + migration; loader seed JSON idempotent; seed module đầu ≥ 12 unit (prereq, target_level, module, order); API danh sách unit + tiên quyết + chi tiết unit.
 - **Hoàn tất khi:** Alembic tạo bảng; seed chạy lại không nhân đôi; API trả đúng unit và tiên quyết.
 
-### [ ] M2 — Bằng chứng & trạng thái unit
+### [x] M2 — Bằng chứng & trạng thái unit
 
 - **Mục tiêu:** ghi nhận năng lực bằng bằng chứng không tự tụt bậc.
 - **Kết quả chính:** model `unit_evidence`, `attempts`, `debts`, `session_drafts` + migration; service tính `current_level`, `last_observed_at`, trạng thái unit theo quy tắc suy diễn; evidence append-only.

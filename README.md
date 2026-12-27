@@ -2,7 +2,7 @@
 
 Web app cá nhân dùng AI để quản lý và cá nhân hóa hành trình học **Fullstack Developer**: biết mình thực sự đang ở đâu, hôm nay nên học gì, kiểm tra bằng bài tập nhẹ và project thật có vấn đáp — đo tiến bộ bằng bằng chứng, không bằng thời gian.
 
-> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. M1 — Catalog unit & seed ✅ đã nghiệm thu (bảng `units` + migration, seed 15 unit Python, API `/api/units` + `/api/units/{id}`).
+> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. M1 — Catalog unit & seed ✅ đã nghiệm thu (bảng `units` + migration, seed 15 unit Python, API `/api/units` + `/api/units/{id}`). M2 — Bằng chứng & trạng thái unit ✅ đã nghiệm thu (4 bảng `attempts`, `unit_evidence`, `session_drafts`, `debts` + migration, service ghi bằng chứng append-only và suy diễn trạng thái unit; API đọc unit trả thêm `current_level`, `last_observed_at`, `learning_status`).
 > Tiến độ sống luôn nằm ở [`docs/current-state.md`](docs/current-state.md).
 
 ## Đích & phạm vi MVP
@@ -41,7 +41,7 @@ Hai thứ **không bao giờ** nằm trong repo hay database: `.env` và mọi t
 
 ## Chạy local
 
-Yêu cầu: Python ≥ 3.12, Node.js + npm. Không cần `.env` hay secret để chạy local (M0–M1).
+Yêu cầu: Python ≥ 3.12, Node.js + npm. Không cần `.env` hay secret để chạy local (M0–M2).
 
 ### 1. Cài dependency backend (một lần)
 
@@ -72,7 +72,7 @@ Backend bind `127.0.0.1:8000`; kiểm tra `http://127.0.0.1:8000/api/health` →
 # Danh sách unit (có thể lọc ?module=python-foundations)
 Invoke-RestMethod http://127.0.0.1:8000/api/units | ConvertTo-Json -Depth 5
 
-# Chi tiết unit + prereqs
+# Chi tiết unit + prereqs + trạng thái suy diễn (current_level, last_observed_at, learning_status)
 Invoke-RestMethod http://127.0.0.1:8000/api/units/py-functions | ConvertTo-Json -Depth 5
 
 # Unit không tồn tại → HTTP 404, body {"error":{"code":"unit_not_found","message":"..."}}
