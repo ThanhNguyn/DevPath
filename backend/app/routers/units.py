@@ -1,4 +1,4 @@
-"""API đọc catalog unit: danh sách + chi tiết kèm tiên quyết."""
+"""API đọc catalog unit: danh sách + chi tiết kèm tiên quyết và trạng thái suy diễn."""
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
@@ -8,17 +8,38 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models import Unit
 from app.schemas import ErrorResponse, PrereqRef, UnitDetail, UnitSummary
+from app.services.progress import (
+    UnitProgress,
+    get_unit_progress,
+    list_unit_progress,
+)
 
 router = APIRouter(prefix="/api/units", tags=["units"])
 
 
+def _to_summary(unit: Unit, progress: UnitProgress) -> UnitSummary:
+    return UnitSummary.model_validate(
+        {
+            **UnitSummary.model_validate(unit).model_dump(),
+            "current_level": progress.current_level,
+            "last_observed_at": progress.last_observed_at,
+            "learning_status": progress.learning_status,
+        }
+    )
+
+
 @router.get("", response_model=list[UnitSummary])
-def list_units(module: str | None = None, db: Session = Depends(get_db)) -> list[Unit]:
-    stmt = select(Unit)
-    if module is not None:
-        stmt = stmt.where(Unit.module == module)
-    stmt = stmt.order_by(Unit.module, Unit.order_hint, Unit.id)
-    return list(db.scalars(stmt).all())
+def list_units(module: str | None = None, db: Session = Depends(get_db)) -> list[UnitSummary]:
+    progresses = list_unit_progress(db, module=module)
+    if not progresses:
+        return []
+    units = {
+        unit.id: unit
+        for unit in db.scalars(
+            select(Unit).where(Unit.id.in_([p.unit_id for p in progresses]))
+        ).all()
+    }
+    return [_to_summary(units[p.unit_id], p) for p in progresses if p.unit_id in units]
 
 
 @router.get(
@@ -39,6 +60,9 @@ def get_unit(unit_id: str, db: Session = Depends(get_db)) -> UnitDetail | JSONRe
             },
         )
 
+    progress = get_unit_progress(db, unit_id)
+    assert progress is not None  # unit vừa tồn tại nên luôn có progress
+
     prereq_ids = list(unit.prereq_ids or [])
     by_id: dict[str, Unit] = {}
     if prereq_ids:
@@ -51,5 +75,5 @@ def get_unit(unit_id: str, db: Session = Depends(get_db)) -> UnitDetail | JSONRe
         for pid in prereq_ids
         if pid in by_id
     ]
-    summary = UnitSummary.model_validate(unit)
+    summary = _to_summary(unit, progress)
     return UnitDetail(**summary.model_dump(), prereqs=prereqs)

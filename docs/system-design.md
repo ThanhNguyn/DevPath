@@ -112,7 +112,7 @@ docs/  docs/spec/        # spec chi tiết theo milestone (Mx.md), duyệt trư�
 - **Đủ nền** cho một unit/project = mọi unit tiên quyết có `current_level ≥ 1` (bậc Giải thích).
 - Trạng thái hiển thị của unit:
   - `placed_out` — đã vững từ chẩn đoán (evidence target từ `diagnostic`);
-  - `evidenced` — `1 ≤ current_level < target_level`;
+  - `evidenced` — `current_level ≥ 1` (chưa `placed_out`), kể cả khi đã đạt hoặc vượt `target_level` qua `prove`/`project_interview`;
   - `in_progress` — có nháp hoặc attempt đã chấm nhưng chưa đạt;
   - `debt` — có debt `open` và `current_level = 0`;
   - `proposed` — `units.status = proposed`;
@@ -211,7 +211,7 @@ Thứ tự ưu tiên cố định, không AI tự chọn:
 | GitHub | `GET /github/status` (chỉ có/thiếu token), `GET /github/repos`, `PUT /settings/github-repos`, `POST /github/scan` |
 | Chẩn đoán | `POST /diagnostics/start`, `POST /diagnostics/{attempt_id}/submit`, `POST /diagnostics/finish`, `GET /diagnostics/latest` |
 | Today | `GET /today` |
-| Unit / Session | `GET /units` (lọc `?module=`), `GET /units/{unit_id}` (kèm `prereqs`), `GET/PUT /sessions/{unit_id}/draft`, `POST /sessions/{unit_id}/probe`, `POST /sessions/{unit_id}/learn`, `POST /units/{unit_id}/material/regenerate`, `POST /sessions/{unit_id}/prove/start`, `POST /sessions/{unit_id}/prove/submit`, `POST /sessions/{unit_id}/commit` |
+| Unit / Session | `GET /units` (lọc `?module=`), `GET /units/{unit_id}` (kèm `prereqs`); cả hai trả thêm 3 trường read-only suy diễn `current_level`, `last_observed_at`, `learning_status` (6 giá trị: `placed_out`/`evidenced`/`in_progress`/`debt`/`proposed`/`not_started`; không có endpoint ghi evidence ở M2), `GET/PUT /sessions/{unit_id}/draft`, `POST /sessions/{unit_id}/probe`, `POST /sessions/{unit_id}/learn`, `POST /units/{unit_id}/material/regenerate`, `POST /sessions/{unit_id}/prove/start`, `POST /sessions/{unit_id}/prove/submit`, `POST /sessions/{unit_id}/commit` |
 | Chat | `POST /chat` (SSE) |
 | Warm-up | `POST /warmups/{unit_id}/answer` |
 | Nợ / detour | `GET/POST /debts`, `PATCH /debts/{id}`, `POST /detours`, `POST /detours/{id}/submit` |

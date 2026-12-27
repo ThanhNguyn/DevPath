@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.db import get_db
 from app.main import app
-from app.models import Base, Unit
+from app.models import Attempt, Base, Debt, SessionDraft, Unit, utcnow
+from app.services.progress import append_evidence
 from app.services.seed import load_seed
 
 SUMMARY_FIELDS = {
@@ -21,6 +22,9 @@ SUMMARY_FIELDS = {
     "target_level",
     "prereq_ids",
     "status",
+    "current_level",
+    "last_observed_at",
+    "learning_status",
 }
 
 
@@ -105,6 +109,12 @@ def test_list_units_seeded_order_and_fields(
     assert functions["module"] == "python-foundations"
     assert functions["prereq_ids"] == ["py-control-flow"]
     assert functions["target_level"] == 2
+    assert all(
+        unit["current_level"] == 0
+        and unit["last_observed_at"] is None
+        and unit["learning_status"] == "not_started"
+        for unit in data
+    )
 
 
 def test_list_units_sorted_by_module_order_id(
@@ -153,6 +163,9 @@ def test_unit_detail_with_prereqs(api: tuple[TestClient, sessionmaker[Session]])
     data = response.json()
     assert set(data) == SUMMARY_FIELDS | {"prereqs"}
     assert data["id"] == "py-functions"
+    assert data["current_level"] == 0
+    assert data["last_observed_at"] is None
+    assert data["learning_status"] == "not_started"
     assert data["prereqs"] == [
         {"id": "py-control-flow", "title": "Rẽ nhánh & vòng lặp", "target_level": 2}
     ]
@@ -181,6 +194,133 @@ def test_unit_detail_not_found(api: tuple[TestClient, sessionmaker[Session]]) ->
     assert set(body["error"]) == {"code", "message"}
     assert body["error"]["code"] == "unit_not_found"
     assert "khong-co" in body["error"]["message"]
+
+
+def test_list_and_detail_expose_diagnostic_placed_out(
+    api: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, session_factory = api
+    with session_factory() as session:
+        _add_unit(session, "u1", "mod-a", 1)
+        session.commit()
+        observed = utcnow().replace(microsecond=0)
+        append_evidence(
+            session,
+            unit_id="u1",
+            level=2,
+            source="diagnostic",
+            rationale="Trả lời đúng câu chẩn đoán mức 2.",
+            observed_at=observed,
+        )
+        session.commit()
+
+    listed = client.get("/api/units").json()
+    assert listed[0]["learning_status"] == "placed_out"
+    assert listed[0]["current_level"] == 2
+    assert listed[0]["last_observed_at"] == observed.isoformat()
+
+    detail = client.get("/api/units/u1").json()
+    assert detail["learning_status"] == "placed_out"
+    assert detail["current_level"] == 2
+    assert detail["last_observed_at"] == observed.isoformat()
+
+
+def test_list_exposes_derived_learning_statuses(
+    api: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, session_factory = api
+    with session_factory() as session:
+        _add_unit(session, "u-evidenced", "mod-a", 1)
+        _add_unit(session, "u-progress", "mod-a", 2)
+        _add_unit(session, "u-debt", "mod-a", 3)
+        _add_unit(session, "u-proposed", "mod-a", 4)
+        _add_unit(session, "u-none", "mod-a", 5)
+        session.flush()
+        proposed = session.get(Unit, "u-proposed")
+        assert proposed is not None
+        proposed.status = "proposed"
+        session.flush()
+
+        append_evidence(
+            session,
+            unit_id="u-evidenced",
+            level=1,
+            source="prove",
+            rationale="Giải thích đúng khái niệm.",
+        )
+        session.add(SessionDraft(unit_id="u-progress", state_json={"step": "learn"}))
+        session.add(Debt(unit_id="u-debt", title="Thiếu kiến thức nền", origin="manual"))
+        session.commit()
+
+    data = {unit["id"]: unit for unit in client.get("/api/units").json()}
+    assert data["u-evidenced"]["learning_status"] == "evidenced"
+    assert data["u-evidenced"]["current_level"] == 1
+    assert data["u-progress"]["learning_status"] == "in_progress"
+    assert data["u-progress"]["current_level"] == 0
+    assert data["u-debt"]["learning_status"] == "debt"
+    assert data["u-proposed"]["learning_status"] == "proposed"
+    assert data["u-none"]["learning_status"] == "not_started"
+
+    for unit_id, expected in (
+        ("u-evidenced", "evidenced"),
+        ("u-progress", "in_progress"),
+        ("u-debt", "debt"),
+        ("u-proposed", "proposed"),
+        ("u-none", "not_started"),
+    ):
+        detail = client.get(f"/api/units/{unit_id}")
+        assert detail.status_code == 200
+        assert detail.json()["learning_status"] == expected
+
+
+def test_list_exposes_in_progress_from_graded_unmet_prove(
+    api: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, session_factory = api
+    with session_factory() as session:
+        _add_unit(session, "u-prove", "mod-a", 1)
+        session.commit()
+        session.add(
+            Attempt(
+                unit_id="u-prove",
+                kind="prove",
+                attempt_no=1,
+                status="graded",
+                result_json={"level_awarded": 1},
+            )
+        )
+        session.commit()
+
+    detail = client.get("/api/units/u-prove").json()
+    assert detail["learning_status"] == "in_progress"
+    assert detail["current_level"] == 0
+
+
+def test_module_filter_keeps_progress_fields(
+    api: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, session_factory = api
+    with session_factory() as session:
+        _add_unit(session, "a-1", "mod-a", 1)
+        _add_unit(session, "b-1", "mod-b", 1)
+        session.commit()
+        append_evidence(
+            session,
+            unit_id="a-1",
+            level=3,
+            source="project_interview",
+            rationale="Trả lời vấn đáp project đạt.",
+        )
+        session.commit()
+
+    filtered = client.get("/api/units", params={"module": "mod-b"}).json()
+    assert len(filtered) == 1
+    assert filtered[0]["learning_status"] == "not_started"
+    assert filtered[0]["current_level"] == 0
+
+    mod_a = client.get("/api/units", params={"module": "mod-a"}).json()
+    assert mod_a[0]["learning_status"] == "evidenced"
+    assert mod_a[0]["current_level"] == 3
 
 
 def test_health_still_works_alongside_units(

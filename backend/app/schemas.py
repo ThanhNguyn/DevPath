@@ -1,8 +1,18 @@
 """Pydantic request/response schemas cho DevPath API."""
 
-from typing import Any
+from datetime import datetime
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
+
+LearningStatus = Literal[
+    "placed_out",
+    "evidenced",
+    "in_progress",
+    "debt",
+    "proposed",
+    "not_started",
+]
 
 
 class UnitSummary(BaseModel):
@@ -17,6 +27,9 @@ class UnitSummary(BaseModel):
     target_level: int
     prereq_ids: list[str]
     status: str
+    current_level: int = 0
+    last_observed_at: datetime | None = None
+    learning_status: LearningStatus = "not_started"
 
 
 class PrereqRef(BaseModel):
