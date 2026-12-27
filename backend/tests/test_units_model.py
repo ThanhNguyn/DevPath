@@ -108,7 +108,7 @@ def test_units_migration_from_baseline_upgrade_downgrade(tmp_path: Path) -> None
             )
         conn.rollback()
 
-    downgrade = _run_alembic(db_path, "downgrade", "-1")
+    downgrade = _run_alembic(db_path, "downgrade", "05bd0f443177")
     assert downgrade.returncode == 0, downgrade.stderr
     assert "units" not in _tables(db_path)
 
