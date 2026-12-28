@@ -1,25 +1,27 @@
-import { Card } from './Card'
-import { Doodle, type DoodleVariant } from './Doodle'
+import type { ReactNode } from 'react'
 
 type EmptyStateProps = {
   title: string
   description: string
-  milestone: string
-  doodle?: DoodleVariant
+  label?: string
+  actions?: ReactNode
+  titleAs?: 'h1' | 'h2'
 }
 
 export function EmptyState({
   title,
   description,
-  milestone,
-  doodle = 'spark',
+  label,
+  actions,
+  titleAs = 'h2',
 }: EmptyStateProps) {
+  const TitleTag = titleAs
   return (
-    <Card className="empty-state">
-      <Doodle variant={doodle} className="doodle-empty" />
-      <h2 className="empty-state-title">{title}</h2>
+    <div className="empty-state">
+      {label ? <span className="badge">{label}</span> : null}
+      <TitleTag className="empty-state-title">{title}</TitleTag>
       <p className="empty-state-text">{description}</p>
-      <span className="badge">{milestone}</span>
-    </Card>
+      {actions ? <div className="empty-state-actions">{actions}</div> : null}
+    </div>
   )
 }

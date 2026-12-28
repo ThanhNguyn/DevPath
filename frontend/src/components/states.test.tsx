@@ -1,31 +1,37 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { BlockerDialog } from './BlockerDialog'
 import { Button } from './Button'
-import { Card } from './Card'
+import { DemoChip } from './DemoChip'
+import { DemoLayerToggle } from './DemoLayerToggle'
 import { EmptyState } from './EmptyState'
 import { ErrorState } from './ErrorState'
+import { EvidenceRuler } from './EvidenceRuler'
 import { LoadingState } from './LoadingState'
-import { Mark } from './Mark'
+import { StatusChip } from './StatusChip'
 
 describe('EmptyState', () => {
-  it('render card rỗng có doodle ẩn với trình đọc màn hình và nhãn mốc', () => {
+  it('hiển thị nhãn, tiêu đề, mô tả và hành động', () => {
     const { container } = render(
       <EmptyState
         title="Chưa có dữ liệu"
         description="Nội dung sẽ hiện ở đây."
-        milestone="Sẽ có ở M8"
+        label="Dữ liệu demo"
+        actions={<button type="button">Làm mới</button>}
       />,
     )
 
-    expect(container.querySelector('.card.empty-state')).toBeTruthy()
+    expect(container.querySelector('.empty-state')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Chưa có dữ liệu')
     expect(screen.getByText('Nội dung sẽ hiện ở đây.')).toBeTruthy()
-    expect(screen.getByText('Sẽ có ở M8').className).toBe('badge')
+    expect(screen.getByText('Dữ liệu demo').className).toBe('badge')
+    expect(screen.getByRole('button', { name: 'Làm mới' })).toBeTruthy()
+  })
 
-    const doodles = container.querySelectorAll('.doodle')
-    expect(doodles.length).toBe(1)
-    expect(doodles[0].getAttribute('aria-hidden')).toBe('true')
+  it('đổi cấp tiêu đề khi titleAs là h1', () => {
+    render(<EmptyState title="Không tìm thấy" description="Mô tả." titleAs="h1" />)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Không tìm thấy')
   })
 })
 
@@ -82,7 +88,7 @@ describe('ErrorState', () => {
 })
 
 describe('Button', () => {
-  it('mặc định là nút chính kiểu pill và gọi onClick', async () => {
+  it('mặc định là nút chính và gọi onClick', async () => {
     const user = userEvent.setup()
     const onClick = vi.fn()
     render(<Button onClick={onClick}>Lưu</Button>)
@@ -111,27 +117,82 @@ describe('Button', () => {
   })
 })
 
-describe('Mark', () => {
-  it('mặc định dùng màu vàng và đổi màu theo prop', () => {
+describe('EvidenceRuler', () => {
+  it('tô đúng số bậc đã đạt và đánh dấu bậc đích', () => {
     const { container } = render(
-      <h1>
-        <Mark>Today</Mark> và <Mark color="orange">Roadmap</Mark>
-      </h1>,
+      <EvidenceRuler level={1} target={2} size="lg" showText />,
     )
+    const pips = Array.from(container.querySelectorAll('.ruler-pip'))
+    expect(pips.length).toBe(3)
+    expect(pips[0].classList.contains('is-on')).toBe(true)
+    expect(pips[1].classList.contains('is-on')).toBe(false)
+    expect(pips[1].classList.contains('is-target')).toBe(true)
+    expect(screen.getByText('Bậc 1/3 · Giải thích')).toBeTruthy()
+    expect(
+      screen.getByText('Bằng chứng bậc 1 trên 3, Giải thích, đích bậc 2 Tái tạo'),
+    ).toBeTruthy()
+  })
 
-    const marks = Array.from(container.querySelectorAll('.mark')).map((el) => el.className)
-    expect(marks).toEqual(['mark', 'mark mark-orange'])
+  it('hiển thị trạng thái chưa có bằng chứng ở bậc 0', () => {
+    render(<EvidenceRuler level={0} target={1} showText />)
+    expect(screen.getByText('Chưa có bằng chứng')).toBeTruthy()
   })
 })
 
-describe('Card', () => {
-  it('render nội dung bên trong khối card', () => {
-    const { container } = render(
-      <Card>
-        <p>Nội dung</p>
-      </Card>,
+describe('StatusChip và DemoChip', () => {
+  it('gắn nhãn trạng thái học bằng tiếng Việt và data-status', () => {
+    const { container } = render(<StatusChip status="in_progress" />)
+    expect(screen.getByText('Đang học')).toBeTruthy()
+    expect(container.querySelector('.status-chip')?.getAttribute('data-status')).toBe(
+      'in_progress',
+    )
+  })
+
+  it('DemoChip mặc định ghi Dữ liệu demo', () => {
+    render(<DemoChip />)
+    expect(screen.getByText('Dữ liệu demo').className).toBe('demo-chip')
+  })
+})
+
+describe('DemoLayerToggle', () => {
+  it('gọi onChange với trạng thái mới khi bấm nhãn', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<DemoLayerToggle checked onChange={onChange} />)
+
+    const checkbox = screen.getByRole('checkbox', {
+      name: /Lớp minh hoạ demo/,
+    }) as HTMLInputElement
+    expect(checkbox.checked).toBe(true)
+    await user.click(checkbox)
+    expect(onChange).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('BlockerDialog', () => {
+  it('focus nút đầu tiên, đóng bằng Escape và gọi đúng lựa chọn', async () => {
+    const user = userEvent.setup()
+    const onDetour = vi.fn()
+    const onDebt = vi.fn()
+    const onClose = vi.fn()
+    render(
+      <BlockerDialog
+        exhausted
+        onDetour={onDetour}
+        onDebt={onDebt}
+        onClose={onClose}
+      />,
     )
 
-    expect(container.querySelector('.card')?.textContent).toBe('Nội dung')
+    const dialog = screen.getByRole('dialog', { name: 'Bạn đã dùng hết 2 lần thử' })
+    expect(dialog.getAttribute('aria-modal')).toBe('true')
+    const detour = screen.getByRole('button', { name: 'Học bổ sung (1 micro-task)' })
+    expect(document.activeElement).toBe(detour)
+
+    await user.click(screen.getByRole('button', { name: 'Ghi nợ, tiếp tục' }))
+    expect(onDebt).toHaveBeenCalledTimes(1)
+
+    await user.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 })
