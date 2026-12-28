@@ -1,0 +1,112 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { renderApp } from '../test/renderApp'
+
+const healthOkResponse = {
+  ok: true,
+  json: async () => ({ status: 'ok' }),
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(healthOkResponse))
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+type ActiveTab = 'Today' | 'Roadmap' | 'Projects' | 'Settings' | null
+
+const routeCases: Array<{
+  path: string
+  heading: string
+  activeTab: ActiveTab
+  badge: string | null
+  hasHeader: boolean
+  marks: number
+  doodles: number
+}> = [
+  { path: '/', heading: 'Today', activeTab: 'Today', badge: 'Sẽ có ở M7', hasHeader: true, marks: 1, doodles: 1 },
+  { path: '/onboarding', heading: 'Onboarding', activeTab: null, badge: 'Sẽ có ở M19', hasHeader: false, marks: 1, doodles: 1 },
+  { path: '/session/py-functions', heading: 'Session · py-functions', activeTab: null, badge: 'Sẽ có ở M4–M6', hasHeader: true, marks: 1, doodles: 1 },
+  { path: '/roadmap', heading: 'Roadmap', activeTab: 'Roadmap', badge: 'Sẽ có ở M8', hasHeader: true, marks: 1, doodles: 1 },
+  { path: '/roadmap/units/u-101', heading: 'Unit u-101', activeTab: 'Roadmap', badge: 'Sẽ có ở M8', hasHeader: true, marks: 1, doodles: 1 },
+  { path: '/projects', heading: 'Projects', activeTab: 'Projects', badge: 'Sẽ có ở M27', hasHeader: true, marks: 1, doodles: 1 },
+  { path: '/projects/p-7', heading: 'Project p-7', activeTab: 'Projects', badge: 'Sẽ có ở M27', hasHeader: true, marks: 1, doodles: 1 },
+  { path: '/settings', heading: 'Settings', activeTab: 'Settings', badge: 'Sẽ có ở M33', hasHeader: true, marks: 1, doodles: 0 },
+  { path: '/settings/khong-co', heading: 'Không tìm thấy trang', activeTab: null, badge: null, hasHeader: true, marks: 0, doodles: 1 },
+  { path: '/khong-co', heading: 'Không tìm thấy trang', activeTab: null, badge: null, hasHeader: true, marks: 0, doodles: 1 },
+]
+
+function activeTabLabel(container: HTMLElement): string | null {
+  const active = container.querySelector('.nav-link[aria-current="page"]')
+  return active?.textContent?.trim() ?? null
+}
+
+describe('AppRoutes', () => {
+  it.each(routeCases)(
+    'route $path hiển thị đúng trang, tab active và dấu ấn',
+    ({ path, heading, activeTab, badge, hasHeader, marks, doodles }) => {
+      const { container } = renderApp(path)
+
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(heading)
+      expect(activeTabLabel(container)).toBe(activeTab)
+      expect(container.querySelectorAll('.nav-link[aria-current="page"]').length).toBe(
+        activeTab ? 1 : 0,
+      )
+      expect(container.querySelector('.app-header') !== null).toBe(hasHeader)
+
+      const badges = Array.from(container.querySelectorAll('.badge')).map((el) => el.textContent)
+      expect(badges).toEqual(badge ? [badge] : [])
+
+      const markEls = container.querySelectorAll('.mark')
+      expect(markEls.length).toBe(marks)
+      expect(markEls.length).toBeLessThanOrEqual(1)
+
+      const doodleEls = Array.from(container.querySelectorAll('.doodle'))
+      expect(doodleEls.length).toBe(doodles)
+      expect(doodleEls.length).toBeLessThanOrEqual(1)
+      for (const doodle of doodleEls) {
+        expect(doodle.getAttribute('aria-hidden')).toBe('true')
+      }
+    },
+  )
+
+  it('click qua lại 3 tab và Settings đổi route đúng, pill active đổi theo', async () => {
+    const user = userEvent.setup()
+    const { container } = renderApp('/')
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Today')
+
+    await user.click(screen.getByRole('link', { name: 'Roadmap' }))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Roadmap')
+    expect(activeTabLabel(container)).toBe('Roadmap')
+
+    await user.click(screen.getByRole('link', { name: 'Projects' }))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projects')
+    expect(activeTabLabel(container)).toBe('Projects')
+
+    await user.click(screen.getByRole('link', { name: 'Settings' }))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Settings')
+    expect(activeTabLabel(container)).toBe('Settings')
+
+    await user.click(screen.getByRole('link', { name: 'Today' }))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Today')
+    expect(activeTabLabel(container)).toBe('Today')
+  })
+
+  it('404: nút "Về Today" dẫn về trang Today', async () => {
+    const user = userEvent.setup()
+    const { container } = renderApp('/khong-co')
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Không tìm thấy trang')
+    expect(activeTabLabel(container)).toBeNull()
+    const cta = screen.getByRole('link', { name: 'Về Today' })
+    expect(cta.getAttribute('href')).toBe('/')
+
+    await user.click(cta)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Today')
+    expect(activeTabLabel(container)).toBe('Today')
+  })
+})

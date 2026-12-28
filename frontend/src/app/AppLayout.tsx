@@ -21,7 +21,7 @@ export function AppLayout() {
               </NavLink>
             ))}
           </nav>
-          <NavLink to="/settings" className="nav-link">
+          <NavLink to="/settings" end className="nav-link">
             Settings
           </NavLink>
         </header>

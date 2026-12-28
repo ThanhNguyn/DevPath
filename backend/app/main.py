@@ -37,7 +37,7 @@ def create_app(frontend_dist: Path | None = FRONTEND_DIST) -> FastAPI:
             if full_path == "api" or full_path.startswith("api/"):
                 raise HTTPException(status_code=404, detail="Not Found")
             candidate = (dist_root / full_path).resolve()
-            if full_path and candidate.is_file() and candidate.is_relative_to(dist_root):
+            if full_path and candidate.is_relative_to(dist_root) and candidate.is_file():
                 return FileResponse(candidate)
             return FileResponse(dist_root / "index.html")
 

@@ -39,6 +39,7 @@ function DoodleShape({ variant }: { variant: DoodleVariant }) {
   }
 }
 
+// Nét 2.5px thực tế: viewBox 64 vẽ ở 56px nên strokeWidth = 2.5 * 64 / 56 ≈ 2.86.
 export function Doodle({ variant = 'spark', className }: DoodleProps) {
   return (
     <svg

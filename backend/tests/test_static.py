@@ -44,6 +44,31 @@ def test_spa_fallback_for_client_routes_and_static_files(tmp_path: Path) -> None
     assert "DevPath SPA" not in unknown_api.text
 
 
+def test_spa_fallback_blocks_traversal_and_unknown_api(tmp_path: Path) -> None:
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<html><body>DevPath SPA</body></html>", encoding="utf-8")
+    secret = tmp_path / "secret.txt"
+    secret.write_text("TOP-SECRET", encoding="utf-8")
+    client = TestClient(create_app(frontend_dist=dist))
+
+    for route in (
+        "/assets/../../secret.txt",
+        "/assets/..%2f..%2fsecret.txt",
+        "/assets/%2e%2e/%2e%2e/secret.txt",
+        "/%2e%2e/secret.txt",
+    ):
+        response = client.get(route)
+        assert response.status_code == 200
+        assert "TOP-SECRET" not in response.text
+        assert "DevPath SPA" in response.text
+
+    for route in ("/api", "/api/"):
+        response = client.get(route)
+        assert response.status_code == 404
+        assert "DevPath SPA" not in response.text
+
+
 def test_works_without_built_frontend() -> None:
     client = TestClient(create_app(frontend_dist=None))
 
