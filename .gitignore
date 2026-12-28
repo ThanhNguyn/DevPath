@@ -31,3 +31,10 @@ coverage/
 Thumbs.db
 .idea/
 .vscode/
+
+# Công cụ agent / ghi chú thiết kế local
+.agents/
+.claude/
+.pixelcraft/
+.playwright-mcp/
+skills-lock.json
