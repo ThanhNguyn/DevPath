@@ -1,12 +1,11 @@
 import { EmptyState } from '../components/EmptyState'
-import { Mark } from '../components/Mark'
 import { PageHeader } from '../components/PageHeader'
 
 export function OnboardingPage() {
   return (
     <main className="app-main onboarding-main">
       <PageHeader
-        title={<Mark>Onboarding</Mark>}
+        title="Onboarding"
         description="Thiết lập đích học, tự khai ngắn và chẩn đoán đầu vào."
       />
       <EmptyState

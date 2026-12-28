@@ -1,6 +1,5 @@
 import { useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
-import { Mark } from '../components/Mark'
 import { PageHeader } from '../components/PageHeader'
 
 export function UnitDetailPage() {
@@ -9,11 +8,7 @@ export function UnitDetailPage() {
   return (
     <>
       <PageHeader
-        title={
-          <>
-            Unit <Mark>{unitId ?? ''}</Mark>
-          </>
-        }
+        title={`Unit ${unitId ?? ''}`}
         description="Tiên quyết, bậc đích, bằng chứng và lịch sử thử của unit."
       />
       <EmptyState

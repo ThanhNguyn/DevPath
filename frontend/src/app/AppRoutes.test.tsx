@@ -28,13 +28,13 @@ const routeCases: Array<{
   doodles: number
 }> = [
   { path: '/', heading: 'Today', activeTab: 'Today', badge: 'Sẽ có ở M7', hasHeader: true, marks: 1, doodles: 1 },
-  { path: '/onboarding', heading: 'Onboarding', activeTab: null, badge: 'Sẽ có ở M19', hasHeader: false, marks: 1, doodles: 1 },
-  { path: '/session/py-functions', heading: 'Session · py-functions', activeTab: null, badge: 'Sẽ có ở M4–M6', hasHeader: true, marks: 1, doodles: 1 },
-  { path: '/roadmap', heading: 'Roadmap', activeTab: 'Roadmap', badge: 'Sẽ có ở M8', hasHeader: true, marks: 1, doodles: 1 },
-  { path: '/roadmap/units/u-101', heading: 'Unit u-101', activeTab: 'Roadmap', badge: 'Sẽ có ở M8', hasHeader: true, marks: 1, doodles: 1 },
-  { path: '/projects', heading: 'Projects', activeTab: 'Projects', badge: 'Sẽ có ở M27', hasHeader: true, marks: 1, doodles: 1 },
-  { path: '/projects/p-7', heading: 'Project p-7', activeTab: 'Projects', badge: 'Sẽ có ở M27', hasHeader: true, marks: 1, doodles: 1 },
-  { path: '/settings', heading: 'Settings', activeTab: 'Settings', badge: 'Sẽ có ở M33', hasHeader: true, marks: 1, doodles: 0 },
+  { path: '/onboarding', heading: 'Onboarding', activeTab: null, badge: 'Sẽ có ở M19', hasHeader: false, marks: 0, doodles: 1 },
+  { path: '/session/py-functions', heading: 'Session · py-functions', activeTab: null, badge: 'Sẽ có ở M4–M6', hasHeader: true, marks: 0, doodles: 1 },
+  { path: '/roadmap', heading: 'Roadmap', activeTab: 'Roadmap', badge: 'Sẽ có ở M8', hasHeader: true, marks: 0, doodles: 1 },
+  { path: '/roadmap/units/u-101', heading: 'Unit u-101', activeTab: 'Roadmap', badge: 'Sẽ có ở M8', hasHeader: true, marks: 0, doodles: 1 },
+  { path: '/projects', heading: 'Projects', activeTab: 'Projects', badge: 'Sẽ có ở M27', hasHeader: true, marks: 0, doodles: 1 },
+  { path: '/projects/p-7', heading: 'Project p-7', activeTab: 'Projects', badge: 'Sẽ có ở M27', hasHeader: true, marks: 0, doodles: 1 },
+  { path: '/settings', heading: 'Settings', activeTab: 'Settings', badge: 'Sẽ có ở M33', hasHeader: true, marks: 0, doodles: 0 },
   { path: '/settings/khong-co', heading: 'Không tìm thấy trang', activeTab: null, badge: null, hasHeader: true, marks: 0, doodles: 1 },
   { path: '/khong-co', heading: 'Không tìm thấy trang', activeTab: null, badge: null, hasHeader: true, marks: 0, doodles: 1 },
 ]
@@ -108,5 +108,15 @@ describe('AppRoutes', () => {
     await user.click(cta)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Today')
     expect(activeTabLabel(container)).toBe('Today')
+  })
+
+  it('Settings gộp một card với 2 phần, chấm Backend OK và không highlight', async () => {
+    const { container } = renderApp('/settings')
+
+    expect(await screen.findByText('Backend OK')).toBeTruthy()
+    expect(container.querySelectorAll('.card').length).toBe(1)
+    expect(container.querySelectorAll('.settings-section').length).toBe(2)
+    expect(container.querySelectorAll('.mark').length).toBe(0)
+    expect(container.querySelector('.health-dot')).toBeTruthy()
   })
 })

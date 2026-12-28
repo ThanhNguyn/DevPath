@@ -1,12 +1,11 @@
 import { EmptyState } from '../components/EmptyState'
-import { Mark } from '../components/Mark'
 import { PageHeader } from '../components/PageHeader'
 
 export function ProjectsPage() {
   return (
     <>
       <PageHeader
-        title={<Mark>Projects</Mark>}
+        title="Projects"
         description="Các cổng project theo module và trạng thái mở khoá."
       />
       <EmptyState

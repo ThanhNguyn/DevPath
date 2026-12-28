@@ -1,12 +1,11 @@
 import { EmptyState } from '../components/EmptyState'
-import { Mark } from '../components/Mark'
 import { PageHeader } from '../components/PageHeader'
 
 export function RoadmapPage() {
   return (
     <>
       <PageHeader
-        title={<Mark>Roadmap</Mark>}
+        title="Roadmap"
         description="Cửa sổ unit đang học và backlog, kèm trạng thái từng unit."
       />
       <EmptyState

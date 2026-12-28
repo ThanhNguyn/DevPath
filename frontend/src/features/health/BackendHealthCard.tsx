@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Card } from '../../components/Card'
 import { ErrorState } from '../../components/ErrorState'
 import { LoadingState } from '../../components/LoadingState'
 import { fetchHealth } from './api'
@@ -21,7 +20,7 @@ export function BackendHealthCard() {
   const showError = retryingFromError || health.isError
 
   return (
-    <Card>
+    <section className="settings-section">
       <h2 className="card-title">Kết nối backend</h2>
       <div className="card-body">
         {showError ? (
@@ -40,6 +39,6 @@ export function BackendHealthCard() {
           </p>
         )}
       </div>
-    </Card>
+    </section>
   )
 }

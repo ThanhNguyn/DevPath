@@ -1,6 +1,5 @@
 import { useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
-import { Mark } from '../components/Mark'
 import { PageHeader } from '../components/PageHeader'
 
 export function SessionPage() {
@@ -9,11 +8,7 @@ export function SessionPage() {
   return (
     <>
       <PageHeader
-        title={
-          <>
-            Session · <Mark>{unitId ?? ''}</Mark>
-          </>
-        }
+        title={`Session · ${unitId ?? ''}`}
         description="Phiên học 4 bước: Probe → Learn → Prove → Commit."
       />
       <EmptyState

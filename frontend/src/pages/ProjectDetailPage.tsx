@@ -1,6 +1,5 @@
 import { useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
-import { Mark } from '../components/Mark'
 import { PageHeader } from '../components/PageHeader'
 
 export function ProjectDetailPage() {
@@ -9,11 +8,7 @@ export function ProjectDetailPage() {
   return (
     <>
       <PageHeader
-        title={
-          <>
-            Project <Mark>{projectId ?? ''}</Mark>
-          </>
-        }
+        title={`Project ${projectId ?? ''}`}
         description="Đề bài, tiêu chí đánh giá, nộp bài và vấn đáp của project."
       />
       <EmptyState

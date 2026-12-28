@@ -12,8 +12,9 @@
   --mark-orange: #FFB183;
   --mark-teal: #7BF0DA;
   --danger: #B42318;
+  --ok: #15803D;
 
-  --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font: "Inter Variable", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   --fs-title: 2.5rem; /* tiêu đề trang */
   --fs-h2: 1.375rem;
   --fs-body: 1rem;
@@ -175,10 +176,10 @@ button {
   box-shadow: var(--shadow);
 }
 
-.card-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-5);
+.settings-section + .settings-section {
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid color-mix(in srgb, var(--ink-muted) 20%, transparent);
 }
 
 .card-title {
@@ -365,7 +366,7 @@ button {
   width: 8px;
   height: 8px;
   border-radius: var(--r-pill);
-  background: var(--blue);
+  background: var(--ok);
 }
 
 .not-found {
