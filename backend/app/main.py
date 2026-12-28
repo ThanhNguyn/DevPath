@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 from app.routers.units import router as units_router
 
@@ -28,8 +28,18 @@ def create_app(frontend_dist: Path | None = FRONTEND_DIST) -> FastAPI:
     app.include_router(units_router)
 
     # Khi frontend đã build, phục vụ luôn SPA từ cùng tiến trình FastAPI.
+    # Route không khớp file tĩnh (vd /roadmap) trả index.html để React Router xử lý.
     if frontend_dist is not None and frontend_dist.is_dir():
-        app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
+        dist_root = frontend_dist.resolve()
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_frontend(full_path: str) -> FileResponse:
+            if full_path == "api" or full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Not Found")
+            candidate = (dist_root / full_path).resolve()
+            if full_path and candidate.is_file() and candidate.is_relative_to(dist_root):
+                return FileResponse(candidate)
+            return FileResponse(dist_root / "index.html")
 
     return app
 

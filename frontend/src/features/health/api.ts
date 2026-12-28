@@ -1,0 +1,19 @@
+type HealthResponse = {
+  status: 'ok'
+}
+
+export async function fetchHealth(): Promise<HealthResponse> {
+  const response = await fetch('/api/health')
+  if (!response.ok) {
+    throw new Error(`Health check failed: HTTP ${response.status}`)
+  }
+  const data: unknown = await response.json()
+  if (
+    typeof data !== 'object' ||
+    data === null ||
+    (data as { status?: unknown }).status !== 'ok'
+  ) {
+    throw new Error('Health check failed: unexpected response')
+  }
+  return data as HealthResponse
+}
