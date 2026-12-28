@@ -223,6 +223,7 @@ Quy ước: lỗi trả `{error: {code, message, detail?}}` kèm HTTP status ph�
 
 ## 9. Frontend
 
+- **Phong cách thị giác & component:** theo `docs/ui_design/design.md` (nguồn chuẩn duy nhất): token CSS (màu, font hệ thống, spacing, radius, shadow), header pill + 3 tab, Card, EmptyState/LoadingState/ErrorState, nút pill, highlight bút dạ tối đa 1 chỗ/màn hình, doodle chỉ ở trạng thái rỗng/404, chuyển động tối thiểu, danh sách mục cấm và checklist 1280×800 trước khi báo xong. Không thêm thư viện UI/icon hay asset mới khi chưa được duyệt.
 - Route: `/onboarding`, `/` (Today), `/session/:unitId`, `/roadmap`, `/roadmap/units/:unitId`, `/projects`, `/projects/:projectId`, `/settings`.
 - Layout: 3 tab `Today · Roadmap · Projects` + Settings ở góc; một cột nội dung thoải mái; desktop (tối ưu ≥ 1024px, không làm layout mobile riêng).
 - Ngôn ngữ UI tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh; tối giản kiểu tài liệu + thẻ, chữ là chính.

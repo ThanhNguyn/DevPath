@@ -10,7 +10,16 @@ Bạn làm việc trong repo **DevPath**: web app cá nhân giúp người dùng
 - `docs/spec/Mx.md` là việc chi tiết của milestone đang làm. **Không đọc lại spec milestone đã xong** — tiến độ chung xem ở `current-state.md`.
 - Chỉ mở `docs/system-design.md` khi chạm kiến trúc, dữ liệu, API, pipeline AI.
 - `docs/product-spec.md`: đọc phần liên quan khi tách nhỏ spec hoặc cần chi tiết hành vi.
+- `docs/ui_design/design.md`: nguồn chuẩn cho **mọi việc UI** (token, component, highlight/doodle, chuyển động, mục cấm, checklist trước khi báo xong). Đọc trước khi làm hoặc sửa bất kỳ giao diện nào.
 - **Bí mật:** không đọc, không in, không log, không commit `.env`, `.env.*`, token, khoá API, file đăng nhập. Chỉ dùng `.env.example` làm mẫu. Cần giá trị thật hoặc việc cần bạn đích thân ra tay → nhờ người dùng tự làm (không bao giờ bảo dán secret vào chat), dùng mẫu `⚠️ CẦN BẠN HỖ TRỢ` nêu: việc, vì sao, cách làm từng bước, đặt vào đâu, xong báo gì. Cấu hình quan trọng (không phải secret) muốn đổi → xin xác nhận trước.
+
+## Luật UI
+
+- Mọi UI (màn hình, component, trạng thái, chuyển động) phải theo `docs/ui_design/design.md`: dùng đúng token CSS (màu/font/spacing/radius/shadow), component chuẩn và quy tắc highlight/doodle. Không tự bịa thêm màu, font, bo góc, bóng hay kiểu trang trí ngoài file đó.
+- Không thêm thư viện UI/icon hoặc asset mới (logo, favicon, ảnh, minh hoạ) khi chưa được người dùng duyệt.
+- Trước khi báo xong tick có UI: chạy app, chụp màn hình ở **1280×800** và tự trả lời 5 câu ở `design.md` §8 (tối đa 1 highlight + 1 doodle mỗi màn hình; nhìn 3 giây biết việc chính; xoá trang trí thừa; không vi phạm mục §7 cấm; đi bàn phím được và focus thấy `outline: 3px solid var(--blue)`); ghi kết quả vào báo cáo tick.
+- Nếu `design.md` mâu thuẫn với spec milestone → làm theo spec và báo người dùng.
+- Muốn đổi phong cách/token/asset so với `design.md` → hỏi người dùng trước khi sửa `design.md`.
 
 ## Quy trình một milestone
 
@@ -42,7 +51,7 @@ Bạn làm việc trong repo **DevPath**: web app cá nhân giúp người dùng
 - Đổi rule làm việc, workflow hay file quy trình (`AGENTS.md`, `docs/plan.md`, `docs/overview.md`, `docs/spec/*`, `.opencode/agents/*`).
 - Quyết định thiết kế quan trọng: kiến trúc, data model/schema, API contract, luồng UI/UX, cách xử lý nghiệp vụ, thư viện/dependency, tech stack, cấu hình quan trọng — kể cả khi System Design chưa nói rõ hoặc có nhiều phương án.
 - **Cấu hình quan trọng:** nêu rõ file/biến, phương án + đề xuất + lý do, hướng dẫn từng bước để người dùng tự sửa nếu cần; chờ người dùng xác nhận rồi mới áp dụng.
-- **Thiết kế trực quan/ngoại hình:** logo, favicon, icon, ảnh, minh hoạ, bảng màu, font, bố cục, nhãn hiệu, asset mặc định của scaffold — hỏi người dùng (phương án/đề xuất) hoặc nhờ người dùng cung cấp/chỉ định; **không tự tạo, tự chọn hay tự giữ asset mặc định** khi chưa được duyệt. Nếu cần một asset tạm để chạy thử, phải nói rõ là tạm và xin xác nhận.
+- **Thiết kế trực quan/ngoại hình:** làm theo `docs/ui_design/design.md` (đã chốt); riêng logo, favicon, icon, ảnh, minh hoạ mới, asset mặc định của scaffold hoặc thay đổi bảng màu/font/bố cục ngoài `design.md` → hỏi người dùng (phương án/đề xuất) hoặc nhờ người dùng cung cấp/chỉ định; **không tự tạo, tự chọn hay tự giữ asset mặc định** khi chưa được duyệt. Nếu cần một asset tạm để chạy thử, phải nói rõ là tạm và xin xác nhận.
 - **Việc cần người dùng đích thân ra tay** (cài đặt, tài khoản, lấy khoá/bí mật, cung cấp design reference, xác nhận giao diện trực quan, chạy thử thiết bị): không tự làm thay hay tự đoán; dùng mẫu `⚠️ CẦN BẠN HỖ TRỢ` ghi rõ: việc cần làm, vì sao, cách làm từng bước, đặt vào đâu, xong báo gì.
 - Xoá file lớn, refactor lan rộng, thao tác khó đảo ngược.
 - Việc cần bí mật, tài khoản, hoặc quyết định thẩm mỹ/design reference.

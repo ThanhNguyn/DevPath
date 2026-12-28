@@ -44,5 +44,6 @@ Web app **cá nhân, một người dùng, web desktop, chạy local**: dùng AI
 | `docs/plan.md` | Milestone tổng M0–M36 theo chặng nhỏ (mục tiêu, kết quả chính, điều kiện hoàn tất, checkbox) | Mỗi đầu việc — chỉ phần milestone đang làm |
 | `docs/spec/Mx.md` | Việc chi tiết của milestone Mx (tick nhỏ + AC), sinh khi bắt đầu milestone, phải được duyệt trước khi code | Chỉ khi làm milestone Mx; không đọc lại spec milestone đã xong |
 | `docs/system-design.md` | Kiến trúc, stack, data model, API, pipeline AI | Khi chạm kiến trúc/dữ liệu/API |
+| `docs/ui_design/design.md` | Luật giao diện: phong cách, token màu/font/spacing, component chuẩn, highlight/doodle, chuyển động, mục cấm, checklist trước khi báo xong | Trước khi làm/sửa bất kỳ UI nào |
 | `docs/product-spec.md` | Đặc tả sản phẩm MVP đầy đủ | Khi cần chi tiết hành vi sản phẩm |
 | `AGENTS.md` | Luật làm việc của agent | Tự nạp |
