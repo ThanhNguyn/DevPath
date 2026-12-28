@@ -28,8 +28,9 @@ không phải trang quảng cáo.
   --mark-orange: #FFB183;
   --mark-teal: #7BF0DA;
   --danger: #B42318;
+  --ok: #15803D;
 
-  --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font: "Inter Variable", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   --fs-title: 2.5rem;   /* tiêu đề trang */
   --fs-h2: 1.375rem;
   --fs-body: 1rem;
@@ -47,11 +48,13 @@ không phải trang quảng cáo.
 ```
 
 Tiêu đề: weight 500, `letter-spacing: -0.02em`, `line-height: 1.15`. Nội dung: weight 400, `line-height: 1.55`.
-Chỉ dùng font hệ thống, không tải web font.
+Font: **Inter Variable** tự host qua npm `@fontsource-variable/inter`, Vite đóng gói vào `dist` (không dùng CDN/Google Fonts, không request font ra ngoài lúc chạy). Stack font hệ thống (`Segoe UI`, `system-ui`…) nằm sau làm dự phòng. Phải kiểm tra dấu tiếng Việt hiển thị đủ.
+`--ok` dùng cho chấm/trạng thái thành công (tương phản ≥ 4.5:1 trên nền trắng).
 
 ## 3. Dấu ấn riêng (thứ làm UI không bị chung chung)
 
-**Highlight bút dạ**: nền sau đúng 1 từ hoặc 1 cụm ngắn trong tiêu đề trang.
+**Highlight bút dạ**: nền sau đúng 1 từ hoặc 1 cụm ngắn, **chỉ dùng khi chỉ ra điều quan trọng thật** (con số, việc chính, cảnh báo) — không áp đồng loạt lên mọi tiêu đề trang. Màn hình có dữ liệu ở milestone sau mới dùng `.mark` theo nghĩa này.
+**Ngoại lệ hiện tại:** ở M3, chỉ tiêu đề trang Today có highlight (màn rỗng minh hoạ phong cách); các trang còn lại không highlight tiêu đề.
 Tối đa một chỗ mỗi màn hình. Chữ luôn màu `--ink`.
 
 ```css
@@ -78,6 +81,8 @@ Tab đang mở: pill nền `--blue`, chữ trắng, có `aria-current="page"`. T
 
 **Card**: nền `--surface`, `--r-lg`, `--shadow`, padding `--s-6`, không viền.
 Không lồng card trong card. Phần phụ bên trong dùng khối `--surface-muted`, `--r-md`.
+Khi một trang có nhiều nhóm nội dung (vd Settings), gộp vào **một card nhiều phần**, các phần cách nhau bằng đường kẻ mảnh, không tách thành nhiều card.
+Trạng thái thành công (vd "Backend OK") dùng chấm màu `--ok`, giữ chữ rõ nghĩa.
 
 **Nút**: pill, cao 44px. Chính: nền `--navy`, chữ trắng. Phụ: nền `--surface-muted`, chữ `--ink`.
 Mỗi vùng chỉ một nút chính.
@@ -115,6 +120,7 @@ Tắt khi `prefers-reduced-motion: reduce`. Không fade-in từng khối khi chu
 - Thêm thư viện UI hoặc icon khi chưa được duyệt.
 
 Câu chữ: tiếng Việt, ngắn, cụ thể. Nói người dùng thấy gì và làm được gì.
+**Ngoại lệ thuật ngữ:** tên tab/trang `Today`, `Roadmap`, `Projects`, `Settings` (và thuật ngữ sản phẩm theo `docs/product-spec.md` §5.8 như Session, Onboarding, Unit, Project) giữ tiếng Anh, không dịch.
 
 ## 8. Kiểm tra trước khi báo xong
 

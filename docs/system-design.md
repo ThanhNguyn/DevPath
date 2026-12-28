@@ -17,6 +17,7 @@ Nguồn sự thật cho kiến trúc, tech stack, dữ liệu, API, pipeline AI.
 | Frontend | React + TypeScript + Vite | SPA desktop nhanh, đơn giản; khớp đích học của người dùng |
 | Routing / data | React Router + TanStack Query | Route rõ ràng; cache/loading/refetch gọn |
 | CSS | Tailwind CSS | Nhanh, nhất quán, không phụ thuộc thư viện nặng |
+| Font | `@fontsource-variable/inter` (tự host, Vite đóng gói vào `dist`) | Giao diện nhất quán, không gọi CDN/Google Fonts lúc chạy; fallback font hệ thống |
 | Backend | Python 3.12+, FastAPI, Pydantic v2 | Async, schema rõ, dễ cho người dùng đọc/sửa |
 | ORM / DB | SQLAlchemy 2 (sync) + **SQLite** file local + Alembic | Một người dùng, zero setup; vẫn giữ đường nâng cấp PostgreSQL |
 | AI client | SDK `openai` (truyền `base_url`) | Đổi provider bằng `.env`; structured JSON + SSE stream |
@@ -223,7 +224,7 @@ Quy ước: lỗi trả `{error: {code, message, detail?}}` kèm HTTP status ph�
 
 ## 9. Frontend
 
-- **Phong cách thị giác & component:** theo `docs/ui_design/design.md` (nguồn chuẩn duy nhất): token CSS (màu, font hệ thống, spacing, radius, shadow), header pill + 3 tab, Card, EmptyState/LoadingState/ErrorState, nút pill, highlight bút dạ tối đa 1 chỗ/màn hình, doodle chỉ ở trạng thái rỗng/404, chuyển động tối thiểu, danh sách mục cấm và checklist 1280×800 trước khi báo xong. Không thêm thư viện UI/icon hay asset mới khi chưa được duyệt.
+- **Phong cách thị giác & component:** theo `docs/ui_design/design.md` (nguồn chuẩn duy nhất): token CSS (màu, font Inter tự host + fallback hệ thống, `--ok`, spacing, radius, shadow), header pill + 3 tab, Card, EmptyState/LoadingState/ErrorState, nút pill, highlight bút dạ tối đa 1 chỗ/màn hình, doodle chỉ ở trạng thái rỗng/404, chuyển động tối thiểu, danh sách mục cấm và checklist 1280×800 trước khi báo xong. Không thêm thư viện UI/icon hay asset mới khi chưa được duyệt.
 - Route: `/onboarding`, `/` (Today), `/session/:unitId`, `/roadmap`, `/roadmap/units/:unitId`, `/projects`, `/projects/:projectId`, `/settings`.
 - Layout: 3 tab `Today · Roadmap · Projects` + Settings ở góc; một cột nội dung thoải mái; desktop (tối ưu ≥ 1024px, không làm layout mobile riêng).
 - Ngôn ngữ UI tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh; tối giản kiểu tài liệu + thẻ, chữ là chính.
