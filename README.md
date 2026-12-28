@@ -2,7 +2,7 @@
 
 Web app cá nhân dùng AI để quản lý và cá nhân hóa hành trình học **Fullstack Developer**: biết mình thực sự đang ở đâu, hôm nay nên học gì, kiểm tra bằng bài tập nhẹ và project thật có vấn đáp — đo tiến bộ bằng bằng chứng, không bằng thời gian.
 
-> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. M1 — Catalog unit & seed ✅ đã nghiệm thu (bảng `units` + migration, seed 15 unit Python, API `/api/units` + `/api/units/{id}`). M2 — Bằng chứng & trạng thái unit ✅ đã nghiệm thu (4 bảng `attempts`, `unit_evidence`, `session_drafts`, `debts` + migration, service ghi bằng chứng append-only và suy diễn trạng thái unit; API đọc unit trả thêm `current_level`, `last_observed_at`, `learning_status`).
+> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. M1 — Catalog unit & seed ✅ đã nghiệm thu (bảng `units` + migration, seed 15 unit Python, API `/api/units` + `/api/units/{id}`). M2 — Bằng chứng & trạng thái unit ✅ đã nghiệm thu (4 bảng `attempts`, `unit_evidence`, `session_drafts`, `debts` + migration, service ghi bằng chứng append-only và suy diễn trạng thái unit; API đọc unit trả thêm `current_level`, `last_observed_at`, `learning_status`). M3 — UI shell desktop 🔄 đang làm (token CSS theo `design.md`, header pill 3 tab + Settings, router 8 route với trang rỗng/404, bộ component `Card`/`Button`/`EmptyState`/`LoadingState`/`ErrorState` + highlight bút dạ, card "Kết nối backend" ở Settings, test frontend Vitest + Testing Library).
 > Tiến độ sống luôn nằm ở [`docs/current-state.md`](docs/current-state.md).
 
 ## Đích & phạm vi MVP
@@ -21,6 +21,7 @@ Web app cá nhân dùng AI để quản lý và cá nhân hóa hành trình họ
 | [`docs/spec/`](docs/spec/) | Việc chi tiết theo từng milestone (`Mx.md`); sinh khi bắt đầu milestone, người dùng duyệt trước khi code |
 | [`docs/system-design.md`](docs/system-design.md) | Kiến trúc, tech stack, data model, pipeline AI, API, bảo mật |
 | [`docs/product-spec.md`](docs/product-spec.md) | Đặc tả sản phẩm MVP đầy đủ đã chốt |
+| [`docs/ui_design/design.md`](docs/ui_design/design.md) | Nguồn chuẩn giao diện: token CSS, component chuẩn, highlight/doodle, chuyển động, mục cấm, checklist 1280×800 |
 | [`AGENTS.md`](AGENTS.md) | Luật làm việc cho agent (OpenCode tự nạp) |
 
 ## Kiến trúc tóm tắt
@@ -41,7 +42,7 @@ Hai thứ **không bao giờ** nằm trong repo hay database: `.env` và mọi t
 
 ## Chạy local
 
-Yêu cầu: Python ≥ 3.12, Node.js + npm. Không cần `.env` hay secret để chạy local (M0–M2).
+Yêu cầu: Python ≥ 3.12, Node.js + npm. Không cần `.env` hay secret để chạy local (M0–M3).
 
 ### 1. Cài dependency backend (một lần)
 
@@ -102,4 +103,15 @@ cd ..\backend
 uvicorn app.main:app --port 8000
 ```
 
-Mở `http://127.0.0.1:8000`: FastAPI phục vụ cả app đã build (`frontend/dist`) lẫn API.
+Mở `http://127.0.0.1:8000`: FastAPI phục vụ cả app đã build (`frontend/dist`) lẫn API. Các route client như `/roadmap`, `/settings`, `/session/py-functions` được fallback về `index.html`; `/api/*` không khớp vẫn trả 404 JSON.
+
+### 5. Kiểm tra frontend (M3)
+
+```powershell
+cd frontend
+npm test        # Vitest + Testing Library + jsdom, chạy một lần (không watch)
+npm run lint    # oxlint
+npm run build   # tsc -b + vite build
+```
+
+**UI shell desktop (M3):** giao diện theo [`docs/ui_design/design.md`](docs/ui_design/design.md) — nền sáng, header trắng nổi dạng pill với 3 tab `Today · Roadmap · Projects` + `Settings` (tab đang mở là pill xanh `--blue` chữ trắng, `aria-current="page"`), 8 route (`/`, `/onboarding`, `/session/:unitId`, `/roadmap`, `/roadmap/units/:unitId`, `/projects`, `/projects/:projectId`, `/settings`) + trang 404, highlight bút dạ tối đa 1 chỗ/màn hình, doodle chỉ ở trang rỗng/404. Trang Settings có card "Kết nối backend" gọi `GET /api/health` với đủ trạng thái đang kiểm tra / lỗi + "Thử lại" / "Backend OK". Xem ở cửa sổ rộng ≥ 1024px (khuyến nghị 1280×800).
