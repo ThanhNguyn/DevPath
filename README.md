@@ -2,7 +2,7 @@
 
 Web app cá nhân dùng AI để quản lý và cá nhân hóa hành trình học **Fullstack Developer**: biết mình thực sự đang ở đâu, hôm nay nên học gì, kiểm tra bằng bài tập nhẹ và project thật có vấn đáp — đo tiến bộ bằng bằng chứng, không bằng thời gian.
 
-> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. M1 — Catalog unit & seed ✅ đã nghiệm thu (bảng `units` + migration, seed 15 unit Python, API `/api/units` + `/api/units/{id}`). M2 — Bằng chứng & trạng thái unit ✅ đã nghiệm thu (4 bảng `attempts`, `unit_evidence`, `session_drafts`, `debts` + migration, service ghi bằng chứng append-only và suy diễn trạng thái unit; API đọc unit trả thêm `current_level`, `last_observed_at`, `learning_status`). M3 — UI shell desktop ✅ đã nghiệm thu (token CSS theo `design.md` + font Inter tự host, header pill 3 tab + Settings, router 8 route với trang rỗng/404, bộ component `Card`/`Button`/`EmptyState`/`LoadingState`/`ErrorState`, highlight bút dạ ở Today, Settings một card với phần "Kết nối backend" + chấm `--ok`, test frontend Vitest + Testing Library).
+> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. M1 — Catalog unit & seed ✅ đã nghiệm thu (bảng `units` + migration, seed 15 unit Python, API `/api/units` + `/api/units/{id}`). M2 — Bằng chứng & trạng thái unit ✅ đã nghiệm thu (4 bảng `attempts`, `unit_evidence`, `session_drafts`, `debts` + migration, service ghi bằng chứng append-only và suy diễn trạng thái unit; API đọc unit trả thêm `current_level`, `last_observed_at`, `learning_status`). M3 — UI shell desktop ✅ đã nghiệm thu; giao diện được thiết kế lại theo hướng **Bản đồ năng lực** (`docs/ui_design/design.md`): token CSS + font Inter tự host, header gọn, bản đồ 15 node tiên quyết ở Roadmap, thước bằng chứng 3 bậc, 8 route + 404, bộ component `Button`/`EmptyState`/`LoadingState`/`ErrorState`/`CapabilityMap`/`EvidenceRuler`/`EvidenceLattice`; dữ liệu minh hoạ cho Today/Session/Projects/Settings luôn gắn nhãn “Dữ liệu demo” và lưu localStorage.
 > Tiến độ sống luôn nằm ở [`docs/current-state.md`](docs/current-state.md).
 
 ## Đích & phạm vi MVP
@@ -21,7 +21,7 @@ Web app cá nhân dùng AI để quản lý và cá nhân hóa hành trình họ
 | [`docs/spec/`](docs/spec/) | Việc chi tiết theo từng milestone (`Mx.md`); sinh khi bắt đầu milestone, người dùng duyệt trước khi code |
 | [`docs/system-design.md`](docs/system-design.md) | Kiến trúc, tech stack, data model, pipeline AI, API, bảo mật |
 | [`docs/product-spec.md`](docs/product-spec.md) | Đặc tả sản phẩm MVP đầy đủ đã chốt |
-| [`docs/ui_design/design.md`](docs/ui_design/design.md) | Nguồn chuẩn giao diện: token CSS, component chuẩn, highlight/doodle, chuyển động, mục cấm, checklist 1280×800 |
+| [`docs/ui_design/design.md`](docs/ui_design/design.md) | Nguồn chuẩn giao diện: token CSS, component chuẩn, bản đồ năng lực, chuyển động, mục cấm, checklist 1280×800 (ảnh chụp ở `docs/ui_design/screenshots/`) |
 | [`AGENTS.md`](AGENTS.md) | Luật làm việc cho agent (OpenCode tự nạp) |
 
 ## Kiến trúc tóm tắt
@@ -105,7 +105,7 @@ uvicorn app.main:app --port 8000
 
 Mở `http://127.0.0.1:8000`: FastAPI phục vụ cả app đã build (`frontend/dist`) lẫn API. Các route client như `/roadmap`, `/settings`, `/session/py-functions` được fallback về `index.html`; `/api/*` không khớp vẫn trả 404 JSON.
 
-### 5. Kiểm tra frontend (M3)
+### 5. Kiểm tra frontend
 
 ```powershell
 cd frontend
@@ -114,4 +114,4 @@ npm run lint    # oxlint
 npm run build   # tsc -b + vite build
 ```
 
-**UI shell desktop (M3):** giao diện theo [`docs/ui_design/design.md`](docs/ui_design/design.md) — nền sáng, header trắng nổi dạng pill với 3 tab `Today · Roadmap · Projects` + `Settings` (tab đang mở là pill xanh `--blue` chữ trắng, `aria-current="page"`), 8 route (`/`, `/onboarding`, `/session/:unitId`, `/roadmap`, `/roadmap/units/:unitId`, `/projects`, `/projects/:projectId`, `/settings`) + trang 404, font Inter Variable tự host (không gọi CDN), highlight bút dạ chỉ ở tiêu đề Today, doodle chỉ ở trang rỗng/404. Trang Settings là một card 2 phần, phần "Kết nối backend" gọi `GET /api/health` với đủ trạng thái đang kiểm tra / lỗi + "Thử lại" / "Backend OK" (chấm `--ok`). Xem ở cửa sổ rộng ≥ 1024px (khuyến nghị 1280×800).
+**UI Bản đồ năng lực:** giao diện theo [`docs/ui_design/design.md`](docs/ui_design/design.md) — nền giấy ấm, các dải full-bleed đổi màu theo màn (ultramarine ở Roadmap, mực tối ở Session/Unit/404, ochre ở Projects), header gọn với 3 tab `Today · Roadmap · Projects` + `Settings` (`aria-current="page"`), font Inter Variable tự host, 8 route (`/`, `/onboarding`, `/session/:unitId`, `/roadmap`, `/roadmap/units/:unitId`, `/projects`, `/projects/:projectId`, `/settings`) + trang 404. Roadmap vẽ bản đồ 15 node tiên quyết từ `GET /api/units` (cạnh nối, chú giải, bảng hoạt động, lưới bằng chứng, đề xuất có Duyệt/Từ chối). Các phần backend chưa có API (Today, Session, Projects, Settings) dùng dữ liệu minh hoạ gắn nhãn **“Dữ liệu demo”**, lưu trong `localStorage` (`devpath.demo.v1`); Roadmap và Unit detail có công tắc `Lớp minh hoạ demo` để xem trạng thái backend thật (`Chưa học`, bậc 0). Trang Settings gọi `GET /api/health` với đủ trạng thái đang kiểm tra / lỗi + "Thử lại" / "Backend OK". Xem ở cửa sổ rộng ≥ 1024px (khuyến nghị 1280×800; ảnh chụp ở [`docs/ui_design/screenshots/`](docs/ui_design/screenshots/)).

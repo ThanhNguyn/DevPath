@@ -1,133 +1,145 @@
-# DESIGN.md: DevPath
+# DESIGN.md: DevPath — Bản đồ năng lực
 
-File này quyết định **giao diện trông thế nào**. Chức năng, route và phạm vi theo spec milestone.
-Nếu hai bên mâu thuẫn, làm theo spec và báo cho người dùng.
+> Cập nhật 2026-12-28 theo hướng người dùng đã chọn (C — Bản đồ năng lực), thay cho phong cách
+> "sổ học đánh dấu bút dạ". Token và luật đầy đủ nằm ngay trong file này; ảnh chụp tham chiếu
+> 1280×800 ở `docs/ui_design/screenshots/`.
+> Chức năng, route và phạm vi vẫn theo spec milestone; nếu mâu thuẫn, làm theo spec và báo người dùng.
 
 ## 1. Phong cách
 
-Một cuốn sổ học được đánh dấu bằng bút dạ: nền sáng, card trắng bo lớn, chữ đen rõ ràng,
-thỉnh thoảng một vệt highlight và một nét vẽ tay. Vui nhưng gọn, là công cụ học hằng ngày,
-không phải trang quảng cáo.
+DevPath là một **tập bản đồ năng lực**: nền giấy ấm, mực đậm, các dải màu full-bleed đổi theo màn
+(ultramarine cho Roadmap, mực tối cho Session/Unit, ochre cho Projects), bản đồ node tiên quyết và
+thước bằng chứng 3 bậc làm dấu ấn. Gọn, chính xác, là công cụ học hằng ngày — không phải trang quảng cáo,
+không card bo tròn nổi, không gradient/glow.
 
-- Desktop từ 1024px. Không làm layout mobile.
-- Chữ là chính. Khoảng trắng rộng. Mỗi màn hình một việc chính.
-- Màu rực chiếm rất ít diện tích, chỉ để chỉ ra điều quan trọng.
+- Desktop từ 1024px (tối ưu 1280×800). Không làm layout mobile.
+- Chữ là chính. Khoảng trắng rộng ở masthead; bảng và bản đồ được phép dày.
+- Màu rực (ultramarine, ochre) chiếm mảng lớn có chủ đích theo tonal field, không rắc vụn.
+- Mọi dữ liệu minh hoạ khi backend chưa có API phải ghi nhãn **“Dữ liệu demo”** và không được giả làm dữ liệu thật.
 
 ## 2. Tokens (CSS variables)
 
 ```css
 :root {
-  --bg: #F7F8FB;
-  --surface: #FFFFFF;
-  --surface-muted: #F1F3F8;
-  --ink: #0B0D1C;
-  --ink-muted: #5F6675;
-  --blue: #1A6FD4;
-  --navy: #080B1C;
-  --mark-yellow: #FFF200;
-  --mark-orange: #FFB183;
-  --mark-teal: #7BF0DA;
-  --danger: #B42318;
-  --ok: #15803D;
+  --surface-paper: #F4EFE4;
+  --surface-paper-deep: #E8E0CF;
+  --surface-field: #173B8F;
+  --surface-field-deep: #0E2A66;
+  --surface-inkfield: #10141D;
+  --surface-ochre: #D98B2B;
+  --ink-strong: #141821;
+  --ink-muted: #555A63;
+  --ink-chalk: #F7F2E7;
+  --ink-chalk-muted: #D5DCF0;
+  --accent-ultramarine: #173B8F;
+  --accent-ochre: #D98B2B;
+  --accent-ochre-soft: #F3D7A6;
+  --accent-ochre-ink: #7A4508;
+  --state-ok: #1F6B4C;
+  --state-ok-dark: #74D9AE;
+  --state-danger: #B42318;
+  --state-danger-dark: #FF9B8F;
+  --line-paper: #C9BFA9;
+  --line-dark: #4663B3;
+  --line-map: #93A8DD;
 
-  --font: "Inter Variable", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-  --fs-title: 2.5rem;   /* tiêu đề trang */
-  --fs-h2: 1.375rem;
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs-title: 3rem;      /* 48px */
+  --fs-h2: 1.5rem;       /* 24px */
   --fs-body: 1rem;
   --fs-small: 0.875rem;
+  --fs-micro: 0.75rem;
 
-  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
-  --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
 
-  --r-md: 14px;
-  --r-lg: 24px;
-  --r-pill: 999px;
-  --shadow: 0 8px 24px rgb(20 29 51 / 0.07);
-  --content: 1040px;
+  --radius-crisp: 2px;
+  --radius-pill: 999px;
+  --shell: 1240px;
+  --measure: 760px;
+  --focus-ring: var(--accent-ultramarine);
 }
 ```
 
-Tiêu đề: weight 500, `letter-spacing: -0.02em`, `line-height: 1.15`. Nội dung: weight 400, `line-height: 1.55`.
-Font: **Inter Variable** tự host qua npm `@fontsource-variable/inter`, Vite đóng gói vào `dist` (không dùng CDN/Google Fonts, không request font ra ngoài lúc chạy). Stack font hệ thống (`Segoe UI`, `system-ui`…) nằm sau làm dự phòng. Phải kiểm tra dấu tiếng Việt hiển thị đủ.
-`--ok` dùng cho chấm/trạng thái thành công (tương phản ≥ 4.5:1 trên nền trắng).
+- Font **Inter Variable** tự host qua npm `@fontsource-variable/inter`, Vite đóng gói vào `dist`
+  (không CDN/Google Fonts, không request font ra ngoài). Mono dùng stack hệ thống cho toạ độ, mã unit, số bậc, ngày, code.
+- Tiêu đề: weight 560–640, `letter-spacing: -0.03em`, `line-height: 1.08–1.15`. Nội dung: 400, `line-height: 1.55`.
+- Nhãn metadata: mono, uppercase, 11–12px, `letter-spacing: 0.08em`; không dùng all-caps cho đoạn văn dài.
+- Số liệu (ngày, bậc, đếm) dùng `font-variant-numeric: tabular-nums`.
+- Mọi cặp màu chữ/nền đạt WCAG AA (đối chiếu bảng token ở mục 2).
+  Focus ring: `outline: 3px solid var(--focus-ring); outline-offset: 2px;` — trên nền tối/ultramarine/ochre đặt `--focus-ring: var(--accent-ochre-soft)` hoặc mực đậm đủ tương phản.
 
-## 3. Dấu ấn riêng (thứ làm UI không bị chung chung)
+## 3. Dấu ấn riêng
 
-**Highlight bút dạ**: nền sau đúng 1 từ hoặc 1 cụm ngắn, **chỉ dùng khi chỉ ra điều quan trọng thật** (con số, việc chính, cảnh báo) — không áp đồng loạt lên mọi tiêu đề trang. Màn hình có dữ liệu ở milestone sau mới dùng `.mark` theo nghĩa này.
-**Ngoại lệ hiện tại:** ở M3, chỉ tiêu đề trang Today có highlight (màn rỗng minh hoạ phong cách); các trang còn lại không highlight tiêu đề.
-Tối đa một chỗ mỗi màn hình. Chữ luôn màu `--ink`.
+**Bản đồ năng lực (Capability map)** — chỉ ở Roadmap (và link tới từ Today/Unit):
+- Dải full-bleed `--surface-field` (ultramarine), lưới mảnh SVG, 15 node là **link thật** (HTML `<Link>` định vị theo % trên lớp SVG cạnh tiên quyết).
+- Cạnh tiên quyết lấy từ `prereq_ids` thật của `/api/units`; mũi tên từ unit gốc → unit phụ thuộc.
+- Hover/focus node làm sáng các cạnh nối; mỗi node có tên truy cập đầy đủ (số, tên, trạng thái, bậc). Trạng thái không chỉ dựa vào màu: có chữ trong danh sách kèm theo và thước 3 ô.
+- Chú giải ngay trong dải: thước bằng chứng 3 bậc + trạng thái.
 
-```css
-.mark {
-  background: linear-gradient(var(--mark, var(--mark-yellow)), var(--mark, var(--mark-yellow)))
-              no-repeat left 65% / 100% 75%;
-  border-radius: 40% 12% 35% 15% / 30% 45% 25% 40%;
-  padding: 0 0.15em;
-}
-```
+**Thước bằng chứng 3 bậc** (`EvidenceRuler`): 3 ô vuông nhỏ (Giải thích → Tái tạo → Chẩn đoán), ô đạt là ô đặc có dấu, ô chưa đạt là ô rỗng; luôn kèm chữ/tên bậc và mốc “đích”. Xuất hiện ở Today, từng hàng Roadmap, Unit detail, Session, danh sách chứng cứ và kết quả vấn đáp.
 
-**Doodle**: inline SVG tự vẽ, nét 2.5px, đầu nét tròn, hơi lệch như vẽ tay (tia sáng, sao, mũi tên).
-Chỉ xuất hiện ở trạng thái rỗng và 404, tối đa 1 cái mỗi màn hình, `aria-hidden="true"`.
+**Lưới bằng chứng** (Evidence lattice): module × 3 bậc (15 hàng unit × 3 cột bậc), ô đặc/rỗng kèm mô tả cho trình đọc màn hình; đặt ở Roadmap.
 
-**Căn lề**: tiêu đề và nội dung căn trái. Chỉ căn giữa ở trang 404.
+**Highlight bút dạ ochre**: nền `--accent-ochre-soft` hoặc gạch chân ochre sau đúng 1 từ/cụm quan trọng mỗi màn hình (việc chính Today, bậc đích ở Unit detail, bước hiện tại ở Session). Không highlight tiêu đề đồng loạt.
+
+**Không còn doodle tay**: nét vẽ trang trí cũ bỏ; ký hiệu hình học đơn giản (chấm, ô, mũi tên, dấu kiểm chữ) là icon system duy nhất, không dùng emoji/icon library.
 
 ## 4. Component
 
-**Header**: thanh trắng nổi dạng pill, cách mép trên `--s-4`, rộng bằng `--content`.
-Trái: chữ `DevPath`. Giữa: `Today · Roadmap · Projects`. Phải: `Settings`.
-Tab đang mở: pill nền `--blue`, chữ trắng, có `aria-current="page"`. Tab khác: chữ `--ink`, không nền.
+**Header** (mọi route trong AppLayout): dải giấy `--surface-paper` full-bleed, đường kẻ dưới 1px `--line-paper`, inner `--shell`, cao 64px. Trái: dấu node-grid SVG + chữ `DevPath` + mono `BẢN ĐỒ NĂNG LỰC`. Giữa/phải: `Today · Roadmap · Projects`, vạch dọc mảnh, `Settings`. Tab đang mở: chữ đậm + gạch chân 2px `--accent-ochre`, `aria-current="page"`; không pill nền.
 
-**Đầu trang**: tiêu đề `--fs-title` căn trái, một câu mô tả `--ink-muted` bên dưới.
+**Tonal band**: `.band` full-bleed; biến thể `.band-paper`, `.band-field` (ultramarine/chalk), `.band-ink` (ink/chalk), `.band-ochre` (ochre/ink). Nội dung bên trong `.shell`. Không bo góc, không đổ bóng.
 
-**Card**: nền `--surface`, `--r-lg`, `--shadow`, padding `--s-6`, không viền.
-Không lồng card trong card. Phần phụ bên trong dùng khối `--surface-muted`, `--r-md`.
-Khi một trang có nhiều nhóm nội dung (vd Settings), gộp vào **một card nhiều phần**, các phần cách nhau bằng đường kẻ mảnh, không tách thành nhiều card.
-Trạng thái thành công (vd "Backend OK") dùng chấm màu `--ok`, giữ chữ rõ nghĩa.
+**Page masthead**: nhãn mono nhỏ (module/ngày) → H1 lớn `--fs-title` → 1 câu mô tả `--ink-muted` (hoặc `--ink-chalk-muted` trên nền tối) → tối đa 1 nút chính. Căn trái (trừ 404/onboarding có thể canh giữa theo bố cục dải).
 
-**Nút**: pill, cao 44px. Chính: nền `--navy`, chữ trắng. Phụ: nền `--surface-muted`, chữ `--ink`.
-Mỗi vùng chỉ một nút chính.
+**Nút**: cao 44px, bán kính `--radius-crisp` (2px), không pill. Chính: nền `--ink-strong`, chữ `--ink-chalk`; trên nền tối/ultramarine/ochre đảo thành nền `--accent-ochre-soft` hoặc `--accent-ochre` chữ `--ink-strong`. Phụ: nền trong, viền 1px mực hiện tại, chữ mực hiện tại. Link chữ có gạch chân khi hover/focus. Mỗi vùng chỉ một nút chính.
 
-**EmptyState**: một card; doodle nhỏ, tiêu đề, một câu nói sẽ có gì ở đây, mốc (vd "Sẽ có ở M7")
-dạng nhãn nhỏ nền `--surface-muted`.
+**Hàng / bảng**: không card. Các hàng xếp dọc, ngăn bằng đường kẻ 1px `--line-paper` (hoặc `--line-dark` trên nền tối), số thứ tự mono, hover đổi nền `--surface-paper-deep`, toàn bộ hàng có thể là link.
 
-**LoadingState**: chữ mô tả bước đang làm (vd "Đang kiểm tra kết nối backend…") kèm chỉ báo nhỏ.
+**Chip nhãn**: chữ nhỏ mono, viền 1px hoặc nền nhạt, bán kính 2px; trạng thái luôn có chữ (`Đang học`, `Có bằng chứng`, `Nợ`, `Chưa học`, `Đã vững từ chẩn đoán`, `Mới`). Nhãn `Dữ liệu demo` dùng viền ochre/đậm, không bao giờ ẩn.
 
-**ErrorState**: nói rõ cái gì hỏng và làm gì tiếp; chữ tiêu đề `--danger`; nút "Thử lại",
-đang thử thì khoá nút và đổi chữ thành "Đang thử lại…".
+**Form / editor**: nhãn hiện rõ phía trên, input/textarea nền giấy nhạt, viền 1px `--ink-muted` (đủ 3:1), focus ring rõ, thông báo lỗi cụ thể cạnh trường. Không placeholder thay nhãn.
 
-**404**: căn giữa, một doodle, một câu, nút "Về Today".
+**LoadingState**: chữ mô tả bước đang làm + 3 ô nhịp nhỏ màu hiện tại, `role="status"`.
+**ErrorState**: tiêu đề lỗi màu đỏ phù hợp nền, mô tả cách sửa, nút “Thử lại” (khoá + đổi chữ “Đang thử lại…” khi đang chạy).
+**EmptyState**: không card; khối giấy có đường kẻ trên/dưới, tiêu đề, câu giải thích, nhãn mốc.
+**404**: dải tối full-bleed, ký hiệu bản đồ nét đứt, số `404` mono lớn, một câu, nút `Về Today`.
 
-## 5. Màn hình có dữ liệu (các milestone sau)
+## 5. Bố cục từng màn hình
 
-- Danh sách: các hàng xếp dọc trong một card, cách nhau bằng khoảng trắng hoặc đường mảnh.
-  Không biến mỗi mục thành một card trong lưới 3 cột.
-- Trạng thái và nhóm: nhãn pill nhỏ, luôn có chữ, không chỉ dựa vào màu.
-- Màn hình học (Session): một cột chữ rộng tối đa 720px, ít trang trí nhất có thể.
+- **Today** (`/`, nền giấy): nhãn ngày + `Dữ liệu demo`; H1 `Việc chính hôm nay`; khối việc chính (tên unit lớn, lý do thật từ tiên quyết, thước 3 bậc, 1 nút chính `Vào phiên học`). Dưới đường kẻ: cột trái Warm-up tương tác (chọn đáp án → kiểm tra → giải thích; sai có nút `Ghi vào nợ`), cột phải “Hàng đợi hôm nay” (nợ, cửa ải project, thay đổi roadmap) + link `Mở bản đồ năng lực`.
+- **Roadmap** (`/roadmap`): masthead giấy + nút gạt `Lớp minh hoạ demo` (bật/tắt trạng thái minh hoạ trên catalog thật) → dải full-bleed ultramarine chứa bản đồ 15 node + chú giải → phần giấy: bảng “Cửa sổ hoạt động” 15 hàng (link tới unit detail), lưới bằng chứng, đề xuất mới + diff demo (có nút Duyệt/Từ chối hoạt động).
+- **Unit detail** (`/roadmap/units/:unitId`): masthead giấy (breadcrumb, tên unit, mô tả, meta) → dải ink full-bleed (thước lớn, bằng chứng + ngày, lịch sử thử; nhãn demo nếu lớp minh hoạ bật) → giấy: tiên quyết, nút `Vào Session`.
+- **Session** (`/session/:unitId`): dải ink full-bleed (breadcrumb, tên unit, thanh 4 bước `Probe → Learn → Prove → Commit`, trạng thái lưu nháp) → giấy, cột nội dung tối đa 760px: Probe (câu hỏi + kiểm tra), Learn (brief, nguồn tab mới, ô ghi chú tự lưu localStorage, nút `Đã học xong`), Prove (editor code, chấm demo theo tiêu chí, tối đa 2 lần thử, hộp thoại blocker `Học bổ sung` / `Ghi nợ, tiếp tục`), Commit (bậc đạt, ngày, nợ, việc kế tiếp, nút `Về Today`).
+- **Projects** (`/projects`, `/projects/:projectId`): dải full-bleed ochre cho cổng project; thân giấy. Danh sách 3 cổng (1 đang làm + 2 chờ mở, `Dữ liệu demo`). Chi tiết: mục tiêu, yêu cầu, ràng buộc, tiêu chí; form nộp repo + commit (demo, lưu localStorage), sau nộp hiện review demo + vấn đáp 3 câu, chốt kết quả đạt → hiển thị bậc bằng chứng. Cổng chưa mở chỉ hiện điều kiện mở, không có nút giả.
+- **Settings** (`/settings`, nền giấy): các mục không card, ngăn bằng đường kẻ: 01 Kết nối backend (`/api/health` + thử lại + Backend OK), 02 Hồ sơ đích/stack, 03 GitHub (không có input token trong bản demo; chỉ hiển thị giả thuyết demo), 04 Xuất dữ liệu (nút tải JSON mẫu demo hoạt động thật).
+- **Onboarding** (`/onboarding`): dải ultramarine full-bleed, giải thích 4 bước onboarding sẽ chạy một lần, 1 nút `Vào Today`; không giả lập form đã hoàn tất.
 
 ## 6. Chuyển động
 
-Chỉ có: hover và focus 150ms, vệt highlight vẽ từ trái sang 400ms một lần.
-Tắt khi `prefers-reduced-motion: reduce`. Không fade-in từng khối khi chuyển tab.
+Chỉ có: hover/focus 150ms ease-out; highlight ochre vẽ 400ms một lần; cạnh bản đồ vẽ 550ms một lần khi vào Roadmap; focus node đổi cạnh nối 150ms. Không fade-in từng khối khi đổi tab, không parallax/scroll-jacking.
+`@media (prefers-reduced-motion: reduce)`: tắt toàn bộ animation/transition, hiển thị đầy đủ ngay.
 
 ## 7. Cấm (dấu hiệu "UI do AI sinh")
 
-- Gradient tím/xanh, chữ gradient, glow, glassmorphism, blob nền.
-- Emoji làm icon; icon nhét trong ô vuông bo góc đặt trên mỗi card.
-- Hero to, khẩu hiệu, lời chào kiểu "Chào mừng bạn đến với hành trình học tập!".
-- Lưới 3 card giống hệt nhau.
-- Số liệu, biểu đồ, streak, avatar, đánh giá bịa ra để lấp chỗ trống.
-- Mọi thứ đều căn giữa; mọi khối đều có cả viền lẫn bóng.
-- Thêm thư viện UI hoặc icon khi chưa được duyệt.
+- Gradient tím/xanh, chữ gradient, glow, glassmorphism, blob nền, ảnh stock.
+- Card bo tròn + đổ bóng nổi; card lồng card; lưới 3 card giống hệt nhau.
+- Emoji làm icon; icon nhét trong ô vuông bo góc; thêm thư viện icon/UI/asset mới khi chưa được duyệt.
+- Hero khẩu hiệu kiểu “Chào mừng bạn đến với hành trình học tập!”, copy “Stop X. Start Y.”, số liệu/streak/avatar/đánh giá bịa.
+- Mọi thứ căn giữa; mọi khối đều có cả viền lẫn bóng; pill cho mọi thứ.
+- Dữ liệu mẫu không dán nhãn “Dữ liệu demo” hoặc giả làm trạng thái backend thật; nút/khối bấm được mà không có hành vi.
 
-Câu chữ: tiếng Việt, ngắn, cụ thể. Nói người dùng thấy gì và làm được gì.
-**Ngoại lệ thuật ngữ:** tên tab/trang `Today`, `Roadmap`, `Projects`, `Settings` (và thuật ngữ sản phẩm theo `docs/product-spec.md` §5.8 như Session, Onboarding, Unit, Project) giữ tiếng Anh, không dịch.
+Câu chữ: tiếng Việt, ngắn, cụ thể, nói người dùng thấy gì và làm được gì.
+**Ngoại lệ thuật ngữ:** `Today`, `Roadmap`, `Projects`, `Settings` và thuật ngữ sản phẩm (`Session`, `Probe`, `Learn`, `Prove`, `Commit`, `Unit`, `Project`, `Onboarding`, `Roadmap`, `warm-up`, `detour`, `blocker`) giữ tiếng Anh; không dịch.
 
 ## 8. Kiểm tra trước khi báo xong
 
-Chụp màn hình ở 1280x800 rồi tự trả lời:
+Chụp màn hình ở 1280×800 rồi tự trả lời:
 
-1. Có đúng tối đa một highlight và một doodle mỗi màn hình không?
-2. Nhìn 3 giây có biết việc chính của màn hình không?
-3. Xoá một phần trang trí mà không mất gì thì xoá.
+1. Có đúng tối đa một highlight ochre mỗi màn hình, nhãn “Dữ liệu demo” hiện rõ ở chỗ dùng dữ liệu mẫu, và bản đồ/bảng không bị lỗi chồng chữ không?
+2. Nhìn 3 giây có biết việc chính của màn hình và trạng thái hiện tại không?
+3. Xoá một phần trang trí mà không mất gì thì xoá (cụ thể: không thêm card/shadow/đường kẻ thừa).
 4. Có vi phạm mục nào ở phần 7 không?
-5. Dùng bàn phím đi hết được, focus nhìn thấy rõ (`outline: 3px solid var(--blue)`) không?
+5. Dùng bàn phím đi hết được (kể cả node bản đồ, chọn đáp án warm-up, các bước Session, form Project), focus nhìn thấy rõ kể cả trên nền tối/ultramarine/ochre không?
