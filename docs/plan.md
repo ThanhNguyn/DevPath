@@ -28,7 +28,7 @@ File này giữ **milestone tổng** theo từng chặng nhỏ (M0–M36). Việ
 - **Kết quả chính:** model `unit_evidence`, `attempts`, `debts`, `session_drafts` + migration; service tính `current_level`, `last_observed_at`, trạng thái unit theo quy tắc suy diễn; evidence append-only.
 - **Hoàn tất khi:** `current_level = max` evidence; không có cơ chế tự tụt; trạng thái unit đúng quy tắc (`placed_out`/`evidenced`/`in_progress`/`debt`/`proposed`/`not_started`).
 
-### [ ] M3 — UI shell desktop
+### [x] M3 — UI shell desktop
 
 - **Mục tiêu:** có khung app để gắn các màn hình sau.
 - **Kết quả chính:** layout 3 tab Today · Roadmap · Projects + Settings; router các route chính với trang rỗng; style Tailwind desktop (tối ưu ≥ 1024px, không layout mobile riêng); trạng thái loading/rỗng/lỗi mẫu.
